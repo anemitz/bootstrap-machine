@@ -231,7 +231,7 @@ do
     shift
 done
 
-export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$HOME/.bun/bin:$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.hunk/bin:$HOME/.opencode/bin:$HOME/.bun/bin:$HOME/.cargo/bin:$PATH"
 export HOMEBREW_NO_ASK=1
 export NONINTERACTIVE=1
 export GH_PROMPT_DISABLED=1
@@ -354,6 +354,9 @@ ensure_homebrew()
     else
         die "Homebrew was installed but is not discoverable"
     fi
+
+    # rustup's cargo bin must win over a Homebrew rust formula.
+    export PATH="$HOME/.cargo/bin:$PATH"
 }
 
 install_brew_packages()
@@ -687,12 +690,27 @@ install_linux_fallbacks()
     fi
 }
 
+remove_homebrew_rust()
+{
+    command -v brew >/dev/null 2>&1 || return 0
+
+    for formula_name in rust rustup rustup-init
+    do
+        if brew list --formula "$formula_name" >/dev/null 2>&1
+        then
+            log "Removing Homebrew $formula_name so rustup owns the toolchain"
+            run brew uninstall --formula --ignore-dependencies "$formula_name"
+        fi
+    done
+}
+
 install_rust()
 {
     log "Installing Rust"
+    remove_homebrew_rust
     if [ "$DRY_RUN" -eq 1 ]
     then
-        printf 'would download and run: https://sh.rustup.rs\n'
+        printf '%s\n' "would download and run: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh"
         return 0
     fi
 
@@ -708,7 +726,12 @@ install_rust()
 
     installer_directory=$(mktemp -d "${TMPDIR:-/tmp}/bootstrap-machine.XXXXXX")
     installer_file="$installer_directory/install.sh"
-    download_file https://sh.rustup.rs "$installer_file"
+    if command -v curl >/dev/null 2>&1
+    then
+        curl --proto '=https' --tlsv1.2 --fail --silent --show-error https://sh.rustup.rs --output "$installer_file"
+    else
+        download_file https://sh.rustup.rs "$installer_file"
+    fi
     if ! /bin/sh "$installer_file" -y
     then
         rm -rf -- "$installer_directory"
@@ -763,6 +786,15 @@ install_aws_cli()
     if command_needs_install aws
     then
         run_remote_installer "AWS CLI" https://awscli.amazonaws.com/v2/install.sh /bin/bash
+    fi
+}
+
+install_hunk()
+{
+    if command_needs_install hunk
+    then
+        run_remote_installer Hunk https://hunk.dev/install.sh /bin/sh --no-modify-path
+        export PATH="$HOME/.hunk/bin:$PATH"
     fi
 }
 
@@ -967,7 +999,7 @@ set_default_shell()
 doctor()
 {
     doctor_failed=0
-    for required_command in bootstrap-machine zsh gh gh-signoff nvim vim btop lazydocker lazygit ghostty rustup rustc cargo uv qemu-img aws codex claude grok opencode pi omp herdr fzf zoxide rg eza fd bat tldr yt-dlp tmux
+    for required_command in bootstrap-machine zsh gh gh-signoff nvim vim btop lazydocker lazygit hunk ghostty rustup rustc cargo uv qemu-img aws codex claude grok opencode pi omp herdr fzf zoxide rg eza fd bat tldr yt-dlp tmux
     do
         if command -v "$required_command" >/dev/null 2>&1
         then
@@ -1046,6 +1078,7 @@ install_gh_extensions
 install_rust
 install_uv
 install_aws_cli
+install_hunk
 if [ "$PLATFORM" = linux ]
 then
     install_linux_fallbacks
