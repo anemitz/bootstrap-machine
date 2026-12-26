@@ -1,3 +1,8 @@
 if [ -f "$HOME/.cargo/env" ]; then
   . "$HOME/.cargo/env"
 fi
+
+# Coding agents run commands through non-interactive zsh. Pass unmatched globs
+# and words starting with "=" through as text, as bash does, instead of
+# cancelling the command.
+[[ -o interactive ]] || setopt no_nomatch no_equals
