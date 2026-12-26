@@ -363,11 +363,14 @@ install_brew_packages()
 {
     log "Installing Homebrew packages"
     ensure_homebrew
-    if [ "$DRY_RUN" -eq 1 ] && ! command -v brew >/dev/null 2>&1
+    if [ "$DRY_RUN" -eq 1 ]
     then
-        printf '%s\n' "would install Homebrew packages: gh neovim btop lazydocker lazygit fzf zoxide ripgrep eza fd bat tlrc yt-dlp tmux llvm@18 colima docker ollama qemu"
-        printf '%s\n' "would install Homebrew cask: ghostty"
-        return 0
+        printf '%s\n' "would ensure Homebrew packages: gh neovim btop lazydocker lazygit fzf zoxide ripgrep eza fd bat tlrc yt-dlp tmux llvm@18 colima docker ollama qemu"
+        printf '%s\n' "would ensure Homebrew cask: ghostty"
+        if ! command -v brew >/dev/null 2>&1
+        then
+            return 0
+        fi
     fi
 
     if [ "$UPDATE_MODE" -eq 1 ]
