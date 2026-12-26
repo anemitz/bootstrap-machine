@@ -801,6 +801,17 @@ install_hunk()
     fi
 }
 
+configure_git_pager()
+{
+    log "Configuring Git to use Hunk as the pager"
+    if ! command -v git >/dev/null 2>&1 && [ "$DRY_RUN" -eq 0 ]
+    then
+        warn "Git is unavailable; core.pager could not be set to hunk"
+        return 0
+    fi
+    run git config --global core.pager "hunk pager"
+}
+
 install_ai_tools()
 {
     if command_needs_install codex
@@ -1019,6 +1030,15 @@ doctor()
         fi
     done
 
+    git_pager=$(git config --global --get core.pager 2>/dev/null || true)
+    if [ "$git_pager" = "hunk pager" ]
+    then
+        printf '%-12s %s\n' git-pager "$git_pager"
+    else
+        printf '%-12s %s\n' git-pager "${git_pager:-missing}"
+        doctor_failed=1
+    fi
+
     if [ "$PLATFORM" = macos ]
     then
         for required_command in colima docker ollama
@@ -1082,6 +1102,7 @@ install_rust
 install_uv
 install_aws_cli
 install_hunk
+configure_git_pager
 if [ "$PLATFORM" = linux ]
 then
     install_linux_fallbacks

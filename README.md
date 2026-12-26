@@ -73,7 +73,7 @@ Report missing commands:
 | Cloud | AWS CLI v2 (`aws`) |
 | Virtualization | QEMU (`qemu-img` and system emulators) |
 
-AI CLIs use their publishers' installers, except Pi and oh-my-pi which Bun installs from npm. Rust uses the official rustup installer (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`) on every platform; Homebrew's `rust` formula is not used and is removed if present. uv uses Astral's official installer on every platform. AWS CLI v2 uses Amazon's official installer on every platform. Hunk uses its official installer on every platform. After GitHub CLI is installed, the script runs `gh extension install basecamp/gh-signoff` so `gh signoff` is available.
+AI CLIs use their publishers' installers, except Pi and oh-my-pi which Bun installs from npm. Rust uses the official rustup installer (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`) on every platform; Homebrew's `rust` formula is not used and is removed if present. uv uses Astral's official installer on every platform. AWS CLI v2 uses Amazon's official installer on every platform. Hunk uses its official installer on every platform, then the script sets `git config --global core.pager "hunk pager"` so `git diff` and `git show` open in Hunk. After GitHub CLI is installed, the script runs `gh extension install basecamp/gh-signoff` so `gh signoff` is available.
 
 ### macOS packages
 
@@ -140,7 +140,7 @@ It also:
 - Installs Zim completions, syntax highlighting, history substring search, autosuggestions, and Powerlevel10k.
 - Installs TPM with tmux-sensible, tmux-resurrect, tmux-continuum, and tmux-yank.
 - Synchronizes LazyVim and adds clangd/clang-format C++ support, vim-tmux-navigator, lazygit.nvim, Harpoon, Oil, Trouble, Zen Mode, and super-tab completion.
-- Configures eza as `ls`, bat as `cat`, zoxide as `cd`, fzf shell integration, and Git/tmux aliases.
+- Configures eza as `ls`, bat as `cat`, zoxide as `cd`, fzf shell integration, Git/tmux aliases, and Git's pager to Hunk (`hunk pager`).
 - Installs `clipboard-copy`, which uses `pbcopy`, `wl-copy`, or `xclip` for portable tmux clipboard copying.
 
 Primary install references: [Omarchy shell tools](https://omarchy.org/manual/shell-tools/), [Neovim](https://github.com/neovim/neovim/blob/master/INSTALL.md), [Rustup](https://rustup.rs/), [uv](https://docs.astral.sh/uv/getting-started/installation/), [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), [Codex CLI](https://developers.openai.com/codex/cli/), [Claude Code](https://code.claude.com/docs/en/quickstart), [Grok Build](https://x.ai/news/grok-build-cli), [OpenCode](https://opencode.ai/docs), [Pi](https://pi.dev/docs/latest), [oh-my-pi](https://github.com/can1357/oh-my-pi), [Herdr](https://herdr.dev/docs/install/), [Hunk](https://hunk.dev/), and [gh-signoff](https://github.com/basecamp/gh-signoff).
